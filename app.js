@@ -36,7 +36,7 @@
   // --- Fresh initial state ---
   function buildInitialState() {
     return {
-      foods: window.DEFAULT_FOODS.map(f => ({ ...f, custom: false })),
+      foods: window.DEFAULT_FOODS.map(f => ({ ...f })),
       favorites: ['garlic', 'onion', 'wheat-bread', 'milk', 'rice', 'eggs', 'chicken', 'lactose-free-milk'],
       logs: {}
     };
@@ -53,33 +53,16 @@
   let insightsLag = 0; // 0 = same day, 1 = next day (+24h)
   let toastTimer = null;
 
-  function mergeDefaultFoods(savedFoods) {
-    const defaultMap = new Map(window.DEFAULT_FOODS.map(f => [f.id, f]));
-    const seen = new Set();
-    const merged = savedFoods.map(f => {
-      seen.add(f.id);
-      const def = defaultMap.get(f.id);
-      if (!def) return f;
-      return { ...f, emoji: def.emoji || f.emoji, icon: def.icon || f.icon };
-    });
-    window.DEFAULT_FOODS.forEach(def => {
-      if (!seen.has(def.id)) {
-        merged.push({ ...def, custom: false });
-      }
-    });
-    return merged;
-  }
-
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.foods) && parsed.logs) {
-          // If old demo data was still stored, clear it so the user starts fresh
+        if (parsed && parsed.logs) {
+          // Always use the app's canonical food catalog
           const logs = parsed.isDemo ? {} : parsed.logs;
           const next = {
-            foods: mergeDefaultFoods(parsed.foods),
+            foods: window.DEFAULT_FOODS.map(f => ({ ...f })),
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
             logs
           };
@@ -158,7 +141,7 @@
     today: { title: 'Today', subtitle: 'Daily FODMAP & gut check' },
     insights: { title: 'Insights', subtitle: 'Food-to-feeling correlations' },
     history: { title: 'History', subtitle: 'Your daily timeline' },
-    foods: { title: 'Foods', subtitle: 'Pin frequent foods & add custom' }
+    foods: { title: 'Foods', subtitle: 'Pin frequent foods to the top' }
   };
 
   function switchView(view) {
@@ -297,7 +280,7 @@
 
     const listEl = document.getElementById('today-food-list');
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">No matching foods. Tap <strong>+ Custom</strong> to add one.</div>`;
+      listEl.innerHTML = `<div class="empty-state">No matching foods found.</div>`;
     } else {
       listEl.innerHTML = filtered.map(f => {
         const isLogged = log.foods.includes(f.id);
@@ -633,7 +616,7 @@
 
     listEl.innerHTML = filtered.map(f => {
       const isFav = favSet.has(f.id);
-      const meta = f.level === 'low' ? 'Low FODMAP' : `${f.group}${f.custom ? ' · Custom' : ''}`;
+      const meta = f.level === 'low' ? 'Low FODMAP' : f.group;
       return `
         <div class="food-row" style="cursor:default">
           <div class="food-row-main">
@@ -646,7 +629,6 @@
           <div class="food-row-right">
             <span class="level-badge ${f.level}">${f.level === 'moderate' ? 'Mod' : f.level}</span>
             <button type="button" class="star-btn ${isFav ? 'starred' : ''}" data-star-food="${f.id}" aria-label="Pin food">★</button>
-            ${f.custom ? `<button type="button" class="delete-food-btn" data-delete-food="${f.id}" aria-label="Delete custom food">✕</button>` : ''}
           </div>
         </div>
       `;
@@ -800,61 +782,13 @@
     });
     document.getElementById('library-food-list').addEventListener('click', e => {
       const starBtn = e.target.closest('[data-star-food]');
-      if (starBtn) {
-        const id = starBtn.dataset.starFood;
-        const idx = state.favorites.indexOf(id);
-        if (idx >= 0) state.favorites.splice(idx, 1);
-        else state.favorites.push(id);
-        saveState();
-        renderFoodsLibrary();
-        return;
-      }
-      const delBtn = e.target.closest('[data-delete-food]');
-      if (delBtn) {
-        const id = delBtn.dataset.deleteFood;
-        state.foods = state.foods.filter(f => f.id !== id);
-        state.favorites = state.favorites.filter(x => x !== id);
-        saveState();
-        renderFoodsLibrary();
-        showToast('Custom food removed');
-      }
-    });
-
-    // Add Custom Food modal
-    const openAddFood = () => {
-      document.getElementById('add-food-form').reset();
-      document.getElementById('new-food-group-field').classList.remove('hidden');
-      openModal('add-food-modal');
-      setTimeout(() => document.getElementById('new-food-name').focus(), 50);
-    };
-    document.getElementById('quick-add-food-btn').addEventListener('click', openAddFood);
-    document.getElementById('foods-add-btn').addEventListener('click', openAddFood);
-
-    document.getElementById('new-food-level-group').addEventListener('change', e => {
-      const isLow = e.target.value === 'low';
-      document.getElementById('new-food-group-field').classList.toggle('hidden', isLow);
-    });
-
-    document.getElementById('add-food-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const name = document.getElementById('new-food-name').value.trim();
-      if (!name) return;
-      const level = document.querySelector('input[name="foodLevel"]:checked').value;
-      const group = level === 'low' ? 'Low' : document.getElementById('new-food-group').value;
-      const id = 'custom-' + Date.now();
-
-      state.foods.unshift({ id, name, level, group, category: 'Custom', custom: true });
-      state.favorites.unshift(id);
-      if (activeView === 'today') {
-        updateDayLog(selectedDate, log => {
-          log.foods.push(id);
-          return log;
-        });
-      }
+      if (!starBtn) return;
+      const id = starBtn.dataset.starFood;
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.push(id);
       saveState();
-      closeModal('add-food-modal');
-      renderActiveView();
-      showToast(`Added "${name}"`);
+      renderFoodsLibrary();
     });
 
     // Settings modal
@@ -892,7 +826,7 @@
             throw new Error('Invalid backup format');
           }
           state = {
-            foods: mergeDefaultFoods(parsed.foods),
+            foods: window.DEFAULT_FOODS.map(f => ({ ...f })),
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
             logs: parsed.logs
           };

@@ -70,6 +70,7 @@ window.DEFAULT_FOODS = [
   { id: 'sweet-potato', name: 'Sweet Potato', level: 'moderate', group: 'Polyols', category: 'Veggies', emoji: '🍠', icon: './icons/yam.png' },
   { id: 'broccoli', name: 'Broccoli', level: 'moderate', group: 'Fructose', category: 'Veggies', emoji: '🥦' },
   { id: 'cabbage', name: 'Cabbage', level: 'moderate', group: 'Polyols', category: 'Veggies', emoji: '🥬', icon: './icons/cabbage.png' },
+  { id: 'bell-pepper-red', name: 'Red Bell Pepper (>1/3 cup)', level: 'moderate', group: 'Fructose', category: 'Veggies', emoji: '🫑' },
   { id: 'almonds', name: 'Almonds (>10)', level: 'moderate', group: 'GOS', category: 'Nuts', emoji: '🥜', icon: './icons/almonds.png' },
   { id: 'banana-ripe', name: 'Ripe Banana', level: 'moderate', group: 'Fructans', category: 'Fruit', emoji: '🍌' },
   { id: 'coffee-milk', name: 'Coffee w/ Milk', level: 'moderate', group: 'Lactose', category: 'Drinks', emoji: '☕' },
@@ -86,6 +87,7 @@ window.DEFAULT_FOODS = [
   { id: 'hard-cheese', name: 'Cheddar / Parmesan', level: 'low', group: 'Low', category: 'Dairy', emoji: '🧀' },
   { id: 'carrot', name: 'Carrots', level: 'low', group: 'Low', category: 'Veggies', emoji: '🥕' },
   { id: 'cucumber', name: 'Cucumber', level: 'low', group: 'Low', category: 'Veggies', emoji: '🥒' },
+  { id: 'bell-pepper-green', name: 'Green Bell Pepper', level: 'low', group: 'Low', category: 'Veggies', emoji: '🫑' },
   { id: 'spinach', name: 'Spinach', level: 'low', group: 'Low', category: 'Veggies', emoji: '🥬', icon: './icons/spinach.png' },
   { id: 'lettuce', name: 'Lettuce', level: 'low', group: 'Low', category: 'Veggies', emoji: '🥬', icon: './icons/lettuce.png' },
   { id: 'kale', name: 'Kale', level: 'low', group: 'Low', category: 'Veggies', emoji: '🥬', icon: './icons/kale.png' },
@@ -94,6 +96,7 @@ window.DEFAULT_FOODS = [
   { id: 'berries', name: 'Raspberries / Berries', level: 'low', group: 'Low', category: 'Fruit', emoji: '🫐', icon: './icons/raspberries.png' },
   { id: 'banana-unripe', name: 'Unripe Banana', level: 'low', group: 'Low', category: 'Fruit', emoji: '🍌' },
   { id: 'citrus', name: 'Mandarin / Orange', level: 'low', group: 'Low', category: 'Fruit', emoji: '🍊', icon: './icons/mandarin.png' },
+  { id: 'kiwi', name: 'Kiwi', level: 'low', group: 'Low', category: 'Fruit', emoji: '🥝' },
   { id: 'walnuts', name: 'Walnuts', level: 'low', group: 'Low', category: 'Nuts', emoji: '🥜', icon: './icons/walnuts.png' },
   { id: 'gf-bread', name: 'Gluten-Free Bread', level: 'low', group: 'Low', category: 'Grains', emoji: '🍞' }
 ];

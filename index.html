@@ -101,7 +101,6 @@
         <div class="card">
           <div class="card-header">
             <h2>FODMAP foods eaten</h2>
-            <button class="pill-action-btn" id="quick-add-food-btn">+ Custom</button>
           </div>
 
           <!-- Selected Today Pills -->
@@ -202,8 +201,7 @@
       <section class="view" id="view-foods">
         <div class="card">
           <div class="card-header">
-            <h2>My Food List</h2>
-            <button class="pill-action-btn" id="foods-add-btn">+ Add Food</button>
+            <h2>Food List</h2>
           </div>
           <p class="muted-text">Star your everyday foods so they stay pinned at the top of your daily log.</p>
           <div class="food-controls">
@@ -245,52 +243,6 @@
         <span>Foods</span>
       </button>
     </nav>
-  </div>
-
-  <!-- Modal: Add Custom Food -->
-  <div class="modal-backdrop hidden" id="add-food-modal">
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-food-title">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <h3 id="add-food-title">Add Custom Food</h3>
-        <button class="icon-btn small" data-close-modal="add-food-modal" aria-label="Close">✕</button>
-      </div>
-      <form id="add-food-form" class="modal-body">
-        <label class="form-field">
-          <span>Food name</span>
-          <input type="text" id="new-food-name" class="text-input" placeholder="e.g., Oat Milk Latte, Kimchi, Mango" required maxlength="50" />
-        </label>
-        <div class="form-field">
-          <span>FODMAP Level</span>
-          <div class="level-radio-group" id="new-food-level-group">
-            <label class="level-radio high">
-              <input type="radio" name="foodLevel" value="high" checked />
-              <span>High</span>
-            </label>
-            <label class="level-radio moderate">
-              <input type="radio" name="foodLevel" value="moderate" />
-              <span>Moderate</span>
-            </label>
-            <label class="level-radio low">
-              <input type="radio" name="foodLevel" value="low" />
-              <span>Low</span>
-            </label>
-          </div>
-        </div>
-        <label class="form-field" id="new-food-group-field">
-          <span>FODMAP Group (optional)</span>
-          <select id="new-food-group" class="text-input">
-            <option value="Fructans">Fructans (wheat, garlic, onion)</option>
-            <option value="Lactose">Lactose (dairy)</option>
-            <option value="Fructose">Fructose (fruit, honey)</option>
-            <option value="GOS">GOS (beans, legumes, nuts)</option>
-            <option value="Polyols">Polyols (stone fruit, mushrooms)</option>
-            <option value="Low">None / Low FODMAP</option>
-          </select>
-        </label>
-        <button type="submit" class="primary-btn full-width">Save &amp; Pin Food</button>
-      </form>
-    </div>
   </div>
 
   <!-- Modal: Settings & Data Backup -->
