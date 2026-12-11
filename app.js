@@ -804,6 +804,21 @@
     });
 
     // Settings actions
+    document.getElementById('refresh-app-btn').addEventListener('click', async () => {
+      showToast('Checking for updates…');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+      } catch (_) {}
+      location.reload();
+    });
+
     document.getElementById('export-data-btn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
