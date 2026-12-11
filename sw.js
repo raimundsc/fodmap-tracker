@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fodmap-daily-v3';
+const CACHE_NAME = 'fodmap-daily-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,10 @@ const ASSETS = [
   './foods.js',
   './app.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
