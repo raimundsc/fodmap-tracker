@@ -99,5 +99,6 @@ window.DEFAULT_FOODS = [
   { id: 'citrus', name: 'Mandarin / Orange', level: 'low', group: 'Low', category: 'Fruit', emoji: '🍊', icon: './icons/mandarin.png' },
   { id: 'kiwi', name: 'Kiwi', level: 'low', group: 'Low', category: 'Fruit', emoji: '🥝' },
   { id: 'walnuts', name: 'Walnuts', level: 'low', group: 'Low', category: 'Nuts', emoji: '🥜', icon: './icons/walnuts.png' },
+  { id: 'ginger', name: 'Ginger', level: 'low', group: 'Low', category: 'Aromatics', emoji: '🫚' },
   { id: 'gf-bread', name: 'Gluten-Free Bread', level: 'low', group: 'Low', category: 'Grains', emoji: '🍞' }
 ];
