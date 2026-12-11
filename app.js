@@ -33,37 +33,12 @@
     };
   }
 
-  // --- Realistic 14-day sample data so correlations are immediately visible ---
-  function buildSampleData() {
-    const today = toDateKey(new Date());
-    const pattern = [
-      // offsetDays, feeling, symptoms, foods, note
-      [-13, 4, [], ['eggs', 'rice', 'chicken', 'spinach', 'berries'], 'Simple low-FODMAP day, felt light.'],
-      [-12, 2, ['bloating', 'gas'], ['garlic', 'onion', 'wheat-bread', 'chicken'], 'Pasta with garlic sauce at dinner.'],
-      [-11, 3, ['bloating'], ['oats', 'rice', 'fish', 'carrot'], 'Still slightly bloated in the morning.'],
-      [-10, 5, [], ['eggs', 'potato', 'fish', 'cucumber', 'citrus'], 'Great energy and zero discomfort.'],
-      [-9, 2, ['bloating', 'cramping', 'gas'], ['garlic', 'wheat-bread', 'milk', 'apple'], 'Cappuccino + sandwich + apple snack.'],
-      [-8, 3, ['fatigue'], ['rice', 'tofu-firm', 'zucchini', 'berries'], 'Recovered by evening.'],
-      [-7, 4, [], ['eggs', 'gf-bread', 'hard-cheese', 'spinach', 'chicken'], 'Calm stomach all day.'],
-      [-6, 1, ['bloating', 'cramping', 'urgency'], ['onion', 'garlic', 'beans', 'ice-cream'], 'Burrito bowl + ice cream — rough night.'],
-      [-5, 2, ['bloating', 'fatigue'], ['sourdough', 'chicken', 'carrot', 'rice'], 'Hangover from yesterday’s dinner.'],
-      [-4, 4, [], ['eggs', 'potato', 'fish', 'spinach', 'banana-unripe'], 'Back to baseline.'],
-      [-3, 5, [], ['lactose-free-milk', 'rice', 'chicken', 'zucchini', 'berries'], 'Swapped to lactose-free milk, felt great.'],
-      [-2, 2, ['bloating', 'gas'], ['garlic', 'onion', 'mushrooms', 'wheat-bread'], 'Mushroom garlic pasta out with friends.'],
-      [-1, 4, [], ['eggs', 'rice', 'fish', 'cucumber', 'citrus'], 'Clean low-FODMAP reset day.'],
-      [0, 4, [], ['eggs', 'lactose-free-milk', 'rice', 'berries'], 'Feeling steady today.']
-    ];
-
-    const logs = {};
-    pattern.forEach(([offset, feeling, symptoms, foods, note]) => {
-      logs[addDays(today, offset)] = { feeling, symptoms, foods, note };
-    });
-
+  // --- Fresh initial state ---
+  function buildInitialState() {
     return {
-      isDemo: true,
       foods: window.DEFAULT_FOODS.map(f => ({ ...f, custom: false })),
       favorites: ['garlic', 'onion', 'wheat-bread', 'milk', 'rice', 'eggs', 'chicken', 'lactose-free-milk'],
-      logs
+      logs: {}
     };
   }
 
@@ -101,20 +76,23 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.foods) && parsed.logs) {
-          return {
-            isDemo: Boolean(parsed.isDemo),
+          // If old demo data was still stored, clear it so the user starts fresh
+          const logs = parsed.isDemo ? {} : parsed.logs;
+          const next = {
             foods: mergeDefaultFoods(parsed.foods),
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-            logs: parsed.logs
+            logs
           };
+          if (parsed.isDemo) saveState(next);
+          return next;
         }
       }
     } catch (err) {
-      console.warn('Could not read localStorage, initializing sample state:', err);
+      console.warn('Could not read localStorage, initializing fresh state:', err);
     }
-    const sample = buildSampleData();
-    saveState(sample);
-    return sample;
+    const fresh = buildInitialState();
+    saveState(fresh);
+    return fresh;
   }
 
   function renderFoodIcon(food, size = 'md') {
@@ -200,7 +178,6 @@
   }
 
   function renderActiveView() {
-    document.getElementById('demo-banner').classList.toggle('hidden', !state.isDemo);
     if (activeView === 'today') renderToday();
     if (activeView === 'insights') renderInsights();
     if (activeView === 'history') renderHistory();
@@ -892,16 +869,6 @@
       });
     });
 
-    // Demo banner "Start fresh"
-    document.getElementById('clear-demo-btn').addEventListener('click', () => {
-      state.isDemo = false;
-      state.logs = {};
-      saveState();
-      selectedDate = toDateKey(new Date());
-      renderActiveView();
-      showToast('Cleared sample data — ready for your own logs!');
-    });
-
     // Settings actions
     document.getElementById('export-data-btn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -925,8 +892,7 @@
             throw new Error('Invalid backup format');
           }
           state = {
-            isDemo: false,
-            foods: parsed.foods,
+            foods: mergeDefaultFoods(parsed.foods),
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
             logs: parsed.logs
           };
@@ -942,18 +908,8 @@
       e.target.value = '';
     });
 
-    document.getElementById('load-sample-btn').addEventListener('click', () => {
-      state = buildSampleData();
-      saveState();
-      selectedDate = toDateKey(new Date());
-      closeModal('settings-modal');
-      renderActiveView();
-      showToast('Loaded 14-day sample data');
-    });
-
     document.getElementById('clear-all-btn').addEventListener('click', () => {
       if (!confirm('Clear all daily logs from this device?')) return;
-      state.isDemo = false;
       state.logs = {};
       saveState();
       closeModal('settings-modal');
