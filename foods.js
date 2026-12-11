@@ -74,6 +74,7 @@ window.DEFAULT_FOODS = [
   { id: 'almonds', name: 'Almonds (>10)', level: 'moderate', group: 'GOS', category: 'Nuts', emoji: '🥜', icon: './icons/almonds.png' },
   { id: 'banana-ripe', name: 'Ripe Banana', level: 'moderate', group: 'Fructans', category: 'Fruit', emoji: '🍌' },
   { id: 'coffee-milk', name: 'Coffee w/ Milk', level: 'moderate', group: 'Lactose', category: 'Drinks', emoji: '☕' },
+  { id: 'oat-milk', name: 'Oat Milk', level: 'moderate', group: 'GOS', category: 'Drinks', emoji: '🥛' },
   { id: 'hummus', name: 'Hummus (small)', level: 'moderate', group: 'GOS', category: 'Legumes', emoji: '🥣', icon: './icons/hummus.png' },
 
   // LOW FODMAP — Generally safe
