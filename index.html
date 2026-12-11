@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FODMAP Daily" />
+  <meta name="theme-color" content="#F6F7F5" />
+  <title>FODMAP Daily</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect width="24" height="24" rx="7" fill="#2E5A44"/>
+            <path d="M7.5 16.2C7.5 11.4 11.3 7.5 16.7 7.5C16.3 12.9 13.1 16.7 8.3 16.7C8 16.7 7.7 16.5 7.5 16.2Z" fill="#A7E3B8"/>
+            <circle cx="15.8" cy="16" r="2.2" fill="#F4A261"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title" id="header-title">Today</h1>
+          <p class="app-subtitle" id="header-subtitle">Daily FODMAP &amp; gut check</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="open-settings-btn" aria-label="Settings and Backup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Demo Banner (hidden if user has real data or dismissed) -->
+    <div class="demo-banner hidden" id="demo-banner">
+      <span>Showing 14-day sample data so you can explore correlations.</span>
+      <button class="text-btn" id="clear-demo-btn">Start fresh</button>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+
+      <!-- VIEW 1: TODAY / DAILY LOG -->
+      <section class="view active" id="view-today">
+        <!-- Date Navigation -->
+        <div class="date-bar">
+          <button class="date-nav-btn" id="prev-day-btn" aria-label="Previous day">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button class="date-label-btn" id="jump-today-btn">
+            <span id="current-date-label">Today</span>
+            <span class="date-sub" id="current-date-sub"></span>
+          </button>
+          <button class="date-nav-btn" id="next-day-btn" aria-label="Next day">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <!-- Daily Summary Strip -->
+        <div class="day-summary-strip" id="day-summary-strip">
+          <div class="summary-pill level-high">
+            <span class="dot"></span>
+            <strong id="count-high">0</strong> High
+          </div>
+          <div class="summary-pill level-moderate">
+            <span class="dot"></span>
+            <strong id="count-moderate">0</strong> Mod
+          </div>
+          <div class="summary-pill level-low">
+            <span class="dot"></span>
+            <strong id="count-low">0</strong> Low
+          </div>
+          <div class="summary-pill summary-feeling" id="summary-feeling-pill">
+            Not rated
+          </div>
+        </div>
+
+        <!-- How I Feel Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>How do you feel today?</h2>
+            <span class="card-hint" id="feeling-status-label">Tap to rate</span>
+          </div>
+          <div class="feeling-scale" id="feeling-scale" role="radiogroup" aria-label="Daily feeling rating">
+            <!-- Populated by JS -->
+          </div>
+          <div class="symptoms-block">
+            <div class="sub-label">Symptoms (optional)</div>
+            <div class="chip-grid" id="symptom-chips">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="note-block">
+            <input type="text" id="daily-note-input" class="text-input" placeholder="Quick note (e.g., garlic bread at dinner, bloated 2h later)" maxlength="180" />
+          </div>
+        </div>
+
+        <!-- Foods Eaten Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>FODMAP foods eaten</h2>
+            <button class="pill-action-btn" id="quick-add-food-btn">+ Custom</button>
+          </div>
+
+          <!-- Selected Today Pills -->
+          <div class="selected-foods-wrap hidden" id="selected-foods-wrap">
+            <div class="sub-label">Logged for this day (tap to remove)</div>
+            <div class="selected-foods-list" id="selected-foods-list"></div>
+          </div>
+
+          <!-- Search & Level Filter -->
+          <div class="food-controls">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="today-food-search" class="search-input" placeholder="Search garlic, milk, apple, rice..." />
+            </div>
+            <div class="segmented-filter" id="today-level-filter">
+              <button class="filter-pill active" data-level="all">All</button>
+              <button class="filter-pill" data-level="high">High</button>
+              <button class="filter-pill" data-level="moderate">Mod</button>
+              <button class="filter-pill" data-level="low">Low</button>
+            </div>
+          </div>
+
+          <!-- Tap-to-Log Food Grid -->
+          <div class="food-picker-list" id="today-food-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INSIGHTS / CORRELATION -->
+      <section class="view" id="view-insights">
+        <div class="insights-toolbar">
+          <div class="segmented-control" id="lag-toggle">
+            <button class="seg-btn active" data-lag="0">Same-Day Effect</button>
+            <button class="seg-btn" data-lag="1">Next-Day (+24h)</button>
+          </div>
+          <p class="toolbar-caption" id="lag-caption">
+            Compares foods eaten with how you felt that same day.
+          </p>
+        </div>
+
+        <!-- Impact Comparison Card -->
+        <div class="card" id="impact-card">
+          <div class="card-header">
+            <h2>High vs. Low FODMAP Days</h2>
+            <span class="card-hint" id="insights-days-count">0 days logged</span>
+          </div>
+          <div id="impact-content">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 14-Day Trend Chart Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>14-Day Pattern</h2>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-bar"></i>High FODMAP</span>
+              <span class="legend-item"><i class="legend-line"></i>Feeling</span>
+            </div>
+          </div>
+          <div class="chart-container" id="trend-chart">
+            <!-- Inline SVG populated by JS -->
+          </div>
+        </div>
+
+        <!-- Suspected Trigger Foods Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Suspected Trigger Foods</h2>
+            <span class="card-hint">Eaten 2+ days</span>
+          </div>
+          <div id="trigger-foods-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- FODMAP Group Sensitivity Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>By FODMAP Group</h2>
+            <span class="card-hint">Avg feeling (1–5)</span>
+          </div>
+          <div id="group-sensitivity-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: HISTORY -->
+      <section class="view" id="view-history">
+        <div class="history-list" id="history-list">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 4: FOODS LIBRARY -->
+      <section class="view" id="view-foods">
+        <div class="card">
+          <div class="card-header">
+            <h2>My Food List</h2>
+            <button class="pill-action-btn" id="foods-add-btn">+ Add Food</button>
+          </div>
+          <p class="muted-text">Star your everyday foods so they stay pinned at the top of your daily log.</p>
+          <div class="food-controls">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="library-food-search" class="search-input" placeholder="Filter foods..." />
+            </div>
+            <div class="segmented-filter" id="library-level-filter">
+              <button class="filter-pill active" data-level="all">All</button>
+              <button class="filter-pill" data-level="high">High</button>
+              <button class="filter-pill" data-level="moderate">Mod</button>
+              <button class="filter-pill" data-level="low">Low</button>
+            </div>
+          </div>
+          <div class="library-list" id="library-food-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (iOS Tab Bar Style) -->
+    <nav class="tab-bar" aria-label="Main navigation">
+      <button class="tab-btn active" data-view="today">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>Today</span>
+      </button>
+      <button class="tab-btn" data-view="insights">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Insights</span>
+      </button>
+      <button class="tab-btn" data-view="history">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>History</span>
+      </button>
+      <button class="tab-btn" data-view="foods">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+        <span>Foods</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Add Custom Food -->
+  <div class="modal-backdrop hidden" id="add-food-modal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-food-title">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 id="add-food-title">Add Custom Food</h3>
+        <button class="icon-btn small" data-close-modal="add-food-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="add-food-form" class="modal-body">
+        <label class="form-field">
+          <span>Food name</span>
+          <input type="text" id="new-food-name" class="text-input" placeholder="e.g., Oat Milk Latte, Kimchi, Mango" required maxlength="50" />
+        </label>
+        <div class="form-field">
+          <span>FODMAP Level</span>
+          <div class="level-radio-group" id="new-food-level-group">
+            <label class="level-radio high">
+              <input type="radio" name="foodLevel" value="high" checked />
+              <span>High</span>
+            </label>
+            <label class="level-radio moderate">
+              <input type="radio" name="foodLevel" value="moderate" />
+              <span>Moderate</span>
+            </label>
+            <label class="level-radio low">
+              <input type="radio" name="foodLevel" value="low" />
+              <span>Low</span>
+            </label>
+          </div>
+        </div>
+        <label class="form-field" id="new-food-group-field">
+          <span>FODMAP Group (optional)</span>
+          <select id="new-food-group" class="text-input">
+            <option value="Fructans">Fructans (wheat, garlic, onion)</option>
+            <option value="Lactose">Lactose (dairy)</option>
+            <option value="Fructose">Fructose (fruit, honey)</option>
+            <option value="GOS">GOS (beans, legumes, nuts)</option>
+            <option value="Polyols">Polyols (stone fruit, mushrooms)</option>
+            <option value="Low">None / Low FODMAP</option>
+          </select>
+        </label>
+        <button type="submit" class="primary-btn full-width">Save &amp; Pin Food</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Settings & Data Backup -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 id="settings-title">Data &amp; iPhone Setup</h3>
+        <button class="icon-btn small" data-close-modal="settings-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <strong>Stored locally on this device</strong>
+          <p>All logs stay in your browser’s <code>localStorage</code>. Nothing is sent to a server.</p>
+          <p class="iphone-tip"><strong>iPhone Tip:</strong> Open in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> for a full-screen app experience.</p>
+        </div>
+
+        <div class="settings-actions">
+          <button class="secondary-btn full-width" id="export-data-btn">Export Backup (JSON)</button>
+          <label class="secondary-btn full-width file-btn">
+            Import Backup (JSON)
+            <input type="file" id="import-data-input" accept="application/json" hidden />
+          </label>
+          <button class="secondary-btn full-width" id="load-sample-btn">Load 14-Day Sample Data</button>
+          <button class="danger-btn full-width" id="clear-all-btn">Clear All Logs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./foods.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
